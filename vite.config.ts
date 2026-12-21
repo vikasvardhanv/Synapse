@@ -54,9 +54,9 @@ export default defineConfig((config) => {
     build: {
       // this enabled top-level await
       target: 'esnext',
-      // our source isn't very secret, but this does make it very important not to harcode secrets:
-      // sourcemaps may include backend code!
-      sourcemap: true,
+      // Maps are built only for the Sentry upload: 'hidden' leaves no sourceMappingURL in the JS,
+      // and the Sentry plugin deletes the .map files after upload so they are never served.
+      sourcemap: process.env.VERCEL_ENV === 'production' ? 'hidden' : false,
       rollupOptions: {
         output: {
           format: 'esm',
@@ -147,6 +147,9 @@ export default defineConfig((config) => {
         project: '4509097600811008',
         // Only upload source maps for production
         disable: process.env.VERCEL_ENV !== 'production',
+        sourcemaps: {
+          filesToDeleteAfterUpload: ['./build/client/**/*.map'],
+        },
         telemetry: false,
       }),
     ],
